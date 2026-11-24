@@ -1487,6 +1487,7 @@ btnNext.onclick=()=>{
 
 /* ============ RESUMO / PAYLOAD CRM ============ */
 function val(n){const e=$('[name="'+n+'"]');return e?e.value:'';}
+function rsv(v){v=String(v||'').trim();return /^R\$/.test(v)?v:('R$ '+v);}
 function checks(name){return [...$$('[data-check="'+name+'"] input:checked')].map(i=>i.value).join(', ');}
 function radio(n){const e=$('input[name="'+n+'"]:checked');return e?e.value:'—';}
 const CRECI={'Mário Rubens':'CRECI/MS 5710'};
@@ -1506,13 +1507,14 @@ function termoHTML(){
   const nome=val('prop_nome')||'o(a) proprietário(a)';
   const doc=val('prop_cpf')?(', inscrito(a) no CPF/CNPJ sob o nº '+val('prop_cpf')):'';
   const com=val('comissao')||'5';
+  const comTxt=/sobre/i.test(com)?com:(com.replace(/\s*%?\s*$/,'')+'% sobre o valor efetivamente negociado');
   const prazoTxt=val('prazo')||(($('#validadeField')||{}).value)||'—';
   const anunciar=radio('anunciar'),placa=radio('placa'),visitas=radio('visitas'),excl=radio('exclusividade');
   const divServ=anunciar==='Sim'?'AUTORIZA expressamente a divulgação e o anúncio do imóvel em portais imobiliários, redes sociais e demais canais comerciais':'NÃO autoriza a divulgação pública do imóvel, restringindo o atendimento a contatos diretos';
   const ps=[
     `Pelo presente Termo, ${nome}${doc}, doravante denominado(a) OUTORGANTE, AUTORIZA a MRM Negócios e Consultorias Imobiliárias Ltda. — Mude Imóveis, inscrita no CRECI/MS sob o nº 6052-J, doravante denominada OUTORGADA, a promover a venda e a intermediação do(s) imóvel(is) descrito(s) neste documento, nas condições aqui declaradas.`,
     `O OUTORGANTE ${divServ}. Colocação de placa/faixa no imóvel: ${placa||'—'}. Realização de visitas: ${visitas||'—'}. Modalidade da autorização: ${excl||'—'}. Prazo de vigência: ${prazoTxt}, prorrogável por igual período, sucessivamente, salvo manifestação por escrito de qualquer das partes (Decreto 81.871/78 e Resolução COFECI 1.404/2018).`,
-    `A comissão de intermediação fica ajustada em ${com}% (cinco por cento, salvo percentual indicado) sobre o valor efetivamente negociado, devida nos termos dos arts. 722 a 729 do Código Civil.`,
+    `A comissão de intermediação fica ajustada em ${comTxt}, devida nos termos dos arts. 722 a 729 do Código Civil.`,
     `O OUTORGANTE declara que as informações prestadas são verdadeiras e consente, conforme a LGPD (Lei 13.709/2018), com o tratamento de seus dados pessoais pela Mude Imóveis para fins de intermediação imobiliária, divulgação do imóvel e contato comercial.`
   ];
   return ps.map(t=>para(t)).join('')+para('Instrumento válido para assinatura física ou digital, conforme MP nº 2.200-2/2001 e Lei nº 14.063/2020.')+para('Fundamentos legais: Lei 6.530/78 · Decreto 81.871/78, art. 5º · Resolução COFECI 005/78 · Resolução COFECI 1.404/2018 · Código Civil, arts. 722–729 · Modelo CRECI-MS.','ref');
@@ -1578,8 +1580,8 @@ function buildSummary(){
   <div class="sum-group">
     <h3>${svg(I.tag)} 3. Imóvel objeto da autorização</h3>
     ${row('Tipo',tipoNome)}${row('Finalidade / Aptidão',finalidadeAtual()||'—')}
-    ${row('Aluguel bruto atual',val('aluguel_bruto')?'R$ '+val('aluguel_bruto'):'')}
-    ${row('Locação atual',val('locacao_valor')?'R$ '+val('locacao_valor'):'')}${row('Contrato restante',val('contrato_restante'))}${row('Desocupação',val('desoc_comercial'))}
+    ${row('Aluguel bruto atual',val('aluguel_bruto')?rsv(val('aluguel_bruto')):'')}
+    ${row('Locação atual',val('locacao_valor')?rsv(val('locacao_valor')):'')}${row('Contrato restante',val('contrato_restante'))}${row('Desocupação',val('desoc_comercial'))}
     ${row('Endereço',[val('logradouro'),val('numero'),val('bairro'),val('cidade')+'/'+val('uf')].filter(Boolean).join(', '))}
     ${row('CEP',val('cep'))}${row('Condomínio fechado',condominioLabel())}
     ${row('Referência',val('referencia'))}${row('Matrícula (RI)',val('matricula'))}${row('Cartório',val('cartorio'))}${row('IPTU/ITR',val('iptu'))}
@@ -1598,10 +1600,10 @@ function buildSummary(){
   </div>
   <div class="sum-group">
     <h3>${svg(I.tag)} 6. Condições comerciais</h3>
-    ${row('Valor pretendido','R$ '+val('valor'))}${row('Comissão',val('comissao'))}
-    ${row('Valor do condomínio',(temCondominio()&&val('cond_valor'))?'R$ '+val('cond_valor')+' (mensal)':'')}${row('IPTU',val('iptu_valor')?('R$ '+val('iptu_valor')+(val('iptu_periodo')?(' ('+val('iptu_periodo').toLowerCase()+')'):'')):'')}
+    ${row('Valor pretendido',rsv(val('valor')))}${row('Comissão',val('comissao'))}
+    ${row('Valor do condomínio',(temCondominio()&&val('cond_valor'))?rsv(val('cond_valor'))+' (mensal)':'')}${row('IPTU',val('iptu_valor')?(rsv(val('iptu_valor'))+(val('iptu_periodo')?(' ('+val('iptu_periodo').toLowerCase()+')'):'')):'')}
     ${row('Pagamento',checks('pagamento'))}${row('Permuta',val('permuta_det'))}
-    ${row('Entrada (parcelamento)',val('parc_entrada')?'R$ '+val('parc_entrada'):'')}${row('Nº de parcelas',val('parc_num'))}${row('Periodicidade',val('parc_period'))}${row('Indexação',val('parc_index')==='Outro grão / índice'?val('parc_index_outro'):val('parc_index'))}
+    ${row('Entrada (parcelamento)',val('parc_entrada')?rsv(val('parc_entrada')):'')}${row('Nº de parcelas',val('parc_num'))}${row('Periodicidade',val('parc_period'))}${row('Indexação',val('parc_index')==='Outro grão / índice'?val('parc_index_outro'):val('parc_index'))}
     ${row('Urgência',radio('urgencia'))}${row('Negociação',radio('negocia'))}
   </div>
   <div class="sum-group">
@@ -1895,6 +1897,36 @@ function gerarWordDoc(baixar){
   if(baixar){const blob=new Blob([html],{type:'application/msword'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Autorizacao-Mude-'+nomeArq()+'.doc';document.body.appendChild(a);a.click();document.body.removeChild(a);}
   return 'data:application/msword;base64,'+btoa(unescape(encodeURIComponent(html))); // data URI completo p/ anexo EmailJS
 }
+const SB_URL='https://ghbikzuttsvqvzxsqkbu.supabase.co';
+const SB_KEY='sb_publishable_RcR_4O-TwJ4vVCGZiCjv_g_rsrs-En4';
+function secoesRegistro(){
+  return grupos().filter(g=>!/termo de autoriza|registro eletr/i.test(g.querySelector('h3')?g.querySelector('h3').textContent:'')).map(g=>({
+    t:(g.querySelector('h3')?g.querySelector('h3').textContent.trim():''),
+    rows:[...g.querySelectorAll('.sum-row')].map(r=>[r.querySelector('.k').textContent.trim(),r.querySelector('.v').textContent.trim()]),
+    paras:[...g.querySelectorAll('.sum-para')].map(p=>p.textContent.trim())
+  }));
+}
+async function registrarNoBanco(obj){
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),20000);
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/rpc/autorizacao_registrar',{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY},body:JSON.stringify({p_obj:obj}),signal:ctl.signal});
+    if(!r.ok) throw new Error('HTTP '+r.status+' '+(await r.text()));
+    return await r.json();
+  }finally{clearTimeout(t);}
+}
+async function avisarTelegram(){
+  const TG="8679469984:AAGqsqYmifQGqQ5GJIVvxUCrYlXjwKUV48o";
+  const CHAT="666152188";
+  const msg="🔔 Mude Imoveis — Nova autorizacao (cliente)\nProprietario: "+(val('prop_nome')||"(sem nome)")+"\nImovel: "+(val('tipo')||"")+(val('cidade')?(" - "+val('cidade')):"")+(val('valor')?("\nValor: "+val('valor')):"")+"\nProtocolo: "+((window.REGINFO||{}).protocolo||"—")+"\n\nAbra seu e-mail para ver o documento completo.";
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),8000);
+  try{
+    const r=await fetch("https://api.telegram.org/bot"+TG+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:CHAT,text:msg}),signal:ctl.signal});
+    const j=await r.json().catch(()=>({}));
+    if(!j.ok) console.warn('Telegram recusou o aviso:',j);
+    return !!j.ok;
+  }catch(e){console.warn('Telegram não respondeu:',e);return false;}
+  finally{clearTimeout(t);}
+}
 window.finalizar=async()=>{
   const btn=$('#summary .btn-gold');
   const errMsg=e=>(e&&e.text)?e.text:(e&&e.message?e.message:(''+e));
@@ -1903,6 +1935,19 @@ window.finalizar=async()=>{
     return;
   }
   if(btn){btn.disabled=true;btn.dataset.txt=btn.innerHTML;btn.innerHTML='Enviando…';}
+  const restore=()=>{if(btn){btn.disabled=false;btn.innerHTML=btn.dataset.txt;}};
+  const R=window.REGINFO||{};
+  const obj={id:R.protocolo,protocolo:R.protocolo,autorizadaEm:new Date().toISOString(),secoes:secoesRegistro(),registro:R};
+  let banco=false,erroBanco=null;
+  for(let t=0;t<2&&!banco;t++){
+    try{await registrarNoBanco(obj);banco=true;}
+    catch(e){erroBanco=e;console.error('Registro no banco:',e);if(t===0)await new Promise(r=>setTimeout(r,1500));}
+  }
+  if(!banco){
+    restore();
+    alert('❌ Não foi possível registrar sua autorização no sistema da Mude Imóveis.\n\nNada foi enviado. Verifique a conexão e tente novamente em instantes.\n\nMotivo técnico: '+errMsg(erroBanco));
+    return;
+  }
   const base={
     cliente: val('prop_nome')||'Cliente',
     tipo: (TIPOS.find(t=>t.id===val('tipo'))||{}).nome||'',
@@ -1912,17 +1957,16 @@ window.finalizar=async()=>{
     report_html: reportHTML(),
     message: fichaTextoPlano()
   };
-  const restore=()=>{if(btn){btn.disabled=false;btn.innerHTML=btn.dataset.txt;}};
-  try{
-    await emailjs.send(EMAILJS_CFG.service,EMAILJS_CFG.template,base);
- try{ var TG="8679469984:AAGqsqYmifQGqQ5GJIVvxUCrYlXjwKUV48o", CHAT="666152188"; var msg="\uD83D\uDD14 Mude Imoveis \u2014 Nova autorizacao (cliente)\nProprietario: "+(val('prop_nome')||"(sem nome)")+"\nImovel: "+(val('tipo')||"")+(val('cidade')?(" - "+val('cidade')):"")+(val('valor')?("\nValor: "+val('valor')):"")+"\n\nAbra seu e-mail para ver o documento completo."; fetch("https://api.telegram.org/bot"+TG+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:CHAT,text:msg})}).catch(function(){}); }catch(e){} 
-    alert('✅ Autorização enviada com sucesso à Mude Imóveis!\n\nO documento completo da Autorização de Vendas foi entregue em '+EMAIL_MUDE+', já formatado no corpo do e-mail e com o registro eletrônico de autenticidade.\n\nSe quiser guardar uma cópia, use o botão "Baixar PDF".\n\nMude que a Gente te Acompanha.');
-    restore();return;
-  }catch(err){
-    console.error('Falha no envio:',err);
-    alert('❌ Não foi possível enviar automaticamente.\n\nMotivo técnico: '+errMsg(err)+'\n\nVerifique a conexão e tente novamente em instantes. Se persistir, me envie exatamente esta mensagem.');
-  }
+  let emailOk=true;
+  try{await emailjs.send(EMAILJS_CFG.service,EMAILJS_CFG.template,base);}
+  catch(err){emailOk=false;console.error('Falha no e-mail:',err);}
+  await avisarTelegram();
   restore();
+  if(emailOk){
+    alert('✅ Autorização enviada com sucesso à Mude Imóveis!\n\nO documento completo da Autorização de Vendas foi entregue em '+EMAIL_MUDE+', já formatado no corpo do e-mail e com o registro eletrônico de autenticidade.\n\nSe quiser guardar uma cópia, use o botão "Baixar PDF".\n\nMude que a Gente te Acompanha.');
+  }else{
+    alert('✅ Sua autorização foi registrada na Mude Imóveis (protocolo '+(R.protocolo||'—')+').\n\nNão foi possível enviar o e-mail agora. Use o botão "Baixar PDF" e envie o arquivo para '+EMAIL_MUDE+'.\n\nMude que a Gente te Acompanha.');
+  }
 };
 
 /* data default */
